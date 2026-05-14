@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VLTN - Ini Abadi</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0d0d0d;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas {
+            display: block;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+        #centerText {
+            position: absolute;
+            color: #ff4d6d;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            font-size: 50px;
+            letter-spacing: 10px;
+            text-shadow: 0 0 20px #ff4d6d, 0 0 30px #ff758c;
+            pointer-events: none;
+            user-select: none;
+            opacity: 0;
+            transition: opacity 2s;
+        }
+        /* Overlay untuk memulai musik */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            cursor: pointer;
+        }
+        #overlay h2 {
+            color: white;
+            font-family: Arial, sans-serif;
+            margin-bottom: 20px;
+        }
+        .play-btn {
+            padding: 15px 30px;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="startEverything()">
+        <h2>Untukmu...</h2>
+        <button class="play-btn">Klik untuk Mulai ❤️</button>
+    </div>
+
+    <canvas id="heartCanvas"></canvas>
+    <div id="centerText">VLTN</div>
+
+    <!-- Audio Player (Link lagu Ini Abadi) -->
+    <audio id="myAudio" loop controls>
+        <source src="iniabadi.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        const centerText = document.getElementById('centerText');
+        const audio = document.getElementById('myAudio');
+        const overlay = document.getElementById('overlay');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const words = "I LOVE YOU";
+        const particles = [];
+        const particleCount = 120;
+
+        function startEverything() {
+            overlay.style.display = 'none';
+            canvas.style.opacity = '1';
+            centerText.style.opacity = '1';
+            audio.volume = 1.0;
+            audio.play().catch((err) => {
+   console.log("Audio gagal:", err);
+});
+            init();
+            animate();
+        }
+
+        function getHeartPoint(t) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+            return { x: x, y: -y };
+        }
+
+        class Particle {
+            constructor(t) {
+                this.t = t;
+                this.baseSize = Math.random() * 5 + 8;
+                this.size = this.baseSize;
+                this.opacity = Math.random() * 0.5 + 0.5;
+                this.color = `hsla(${Math.random() * 20 + 340}, 100%, 70%, ${this.opacity})`;
+            }
+            draw() {
+                const point = getHeartPoint(this.t);
+                const scale = Math.min(canvas.width, canvas.height) / 45; 
+                const x = canvas.width / 2 + point.x * scale;
+                const y = canvas.height / 2 + point.y * scale;
+                ctx.font = `bold ${this.size}px Arial`;
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = this.color;
+                ctx.fillText(words, x, y);
+            }
+            update() {
+                const pulse = Math.sin(Date.now() / 400) * 3;
+                this.size = this.baseSize + pulse;
+                this.t += 0.005; 
+            }
+        }
+
+        function init() {
+            for (let i = 0; i < particleCount; i++) {
+                const t = Math.random() * Math.PI * 2;
+                particles.push(new Particle(t));
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(13, 13, 13, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            const textPulse = 1 + Math.sin(Date.now() / 400) * 0.05;
+            centerText.style.transform = `scale(${textPulse})`;
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
